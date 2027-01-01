@@ -1,0 +1,32 @@
+name: Verify
+"on":
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare allocation with exhaustive enumeration
+        run: node --test test.cjs
+      - name: Render the offline planner in Chrome
+        run: |
+          google-chrome --headless --dump-dom "file://$PWD/index.html" > "$RUNNER_TEMP/page.html"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          page = (Path(os.environ["RUNNER_TEMP"]) / "page.html").read_text()
+          assert 'id="profit">$2,490<' in page
+          assert 'id="units">90<' in page
+          assert 'id="left">5<' in page
+          assert 'aria-label="M, suggested 29, equal 15"' in page
+          print("Verified the default order, contribution, leftovers and medium quantity.")
+          PY
