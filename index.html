@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SizeCurve · Apparel stock planner</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192c2b;--mute:#596765;--edge:#dce3df;--sea:#006b57;--soft:#e4f4ea;--stone:#c4c9c5}
+body{font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#f5f6f2;color:var(--ink);margin:0}
+.wrap{width:min(1120px,94%);margin:auto}
+header,.top,.line,.key,.scenario,section{display:flex;align-items:center;gap:12px}
+header,.top,.line,.scenario{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--edge)}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:760;letter-spacing:-1px}
+.mark{display:flex;gap:3px;align-items:end;transform:skew(-13deg);margin:0 3px;color:var(--sea)}
+.mark i{width:6px;height:15px;background:currentColor;border-radius:1px}
+.mark i:nth-child(2){height:24px}.mark i:last-child{height:19px}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}
+input,select{padding:10px 12px;border:1px solid #cbd5cf;background:white;border-radius:8px;min-width:0;width:100%}
+input:invalid{border-color:#ab4128;background:#fff4ef}
+:focus-visible{outline:3px solid #dc842c;outline-offset:2px}
+button{border-radius:8px;background:var(--sea);color:white;font-size:14px;font-weight:600;padding:12px 18px;border:0}
+button:hover{background:#03493e}button:disabled{opacity:.55;cursor:default}
+#reset{color:var(--sea);padding:5px 0;background:transparent;text-decoration:underline;text-underline-offset:4px}
+.top{padding:31px 0 24px;flex-wrap:wrap}.top label{min-width:220px;display:flex;align-items:center;gap:15px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.8px;font-weight:650;line-height:1.2}
+h2{font-size:19px;letter-spacing:-.55px;font-weight:660}
+p,.muted,label,small{color:var(--mute);font-size:14px}.top p{margin-top:7px}
+main{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+.panel{border:1px solid var(--edge);background:#fff;border-radius:16px;padding:23px}
+aside{display:grid;gap:19px}aside label{display:grid;gap:6px;font-weight:550}
+input,select{color:var(--ink);font-weight:600}
+#spread{accent-color:var(--sea);padding:0;margin:4px 0}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+hr{border:0;border-top:1px solid var(--edge);margin:0}
+#sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin-top:12px}
+#sizes label{text-align:center;gap:4px}#sizes input{padding:8px 3px 8px 9px;text-align:center}
+aside p{font-size:13px}
+#results{display:grid;gap:17px;min-width:0}
+.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;background:#103d36;color:white;border-radius:16px;padding:24px 20px;gap:12px}
+.stats div{padding:0 12px;min-width:0;overflow-wrap:anywhere}
+.stats div+div{border-left:1px solid #447066;padding-left:22px}
+.stats strong{display:block;font-size:clamp(24px,2.5vw,34px);font-weight:580;letter-spacing:-1px;line-height:1.45}
+.stats span,.stats small{font-size:13px;color:#c3d6cf}.stats small{display:block}
+#delta{color:#c9f5ac}
+.key{font-size:13px;gap:16px;color:var(--mute);flex-wrap:wrap}.key span:before{content:"";display:inline-block;height:10px;width:10px;margin-right:7px;background:var(--sea);border-radius:2px}
+.key span+span:before{background:var(--stone)}.chart-title{flex-wrap:wrap} .panel{min-width:0}
+#chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3%;margin:18px 0 16px}
+.pair{display:flex;justify-content:center;align-items:flex-end;height:172px;gap:5px;border-bottom:1px solid var(--edge)}
+.bar{width:min(34%,35px);position:relative;border-radius:5px 5px 0 0;background:var(--sea)}
+.bar.even{background:var(--stone)}
+.bar b{font-size:13px;font-weight:600;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:3px}
+.col{text-align:center;min-width:0}.col>strong{display:block;font-size:14px;padding-top:9px}
+#caption{border-radius:8px;background:var(--soft);color:#185d4c;padding:12px 14px;font-size:14px}
+table{width:100%;border-collapse:collapse;margin:12px 0 10px;font-size:14px}
+th,td{padding:11px 7px;text-align:right;border-bottom:1px solid var(--edge);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
+th{font-weight:550;color:var(--mute);font-size:13px}tbody th{font-size:14px;color:var(--ink)}
+td:last-child{color:var(--sea);font-weight:620}.scroll{overflow:auto}
+#problem{color:#8a3524;background:#ffede3;border-radius:10px;padding:14px;margin-bottom:13px}
+details{margin:21px 0 35px;padding:0 3px}summary{cursor:pointer;font-weight:600}details p{margin-top:10px;max-width:83ch}
+[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:260px minmax(0,1fr);gap:12px}.stats{padding:18px 9px;gap:0}.stats div,.stats div+div{padding:0 10px}.panel{padding:18px}.dual{grid-template-columns:1fr}.stats small{font-size:12px}}
+@media(max-width:730px){main{grid-template-columns:1fr}.top{padding:21px 0}.top label{width:100%}aside{grid-template-columns:1fr 1fr;gap:15px}.wide,aside hr,.dual{grid-column:1/-1}.dual{grid-template-columns:1fr 1fr}#sizes{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#sizes input{padding:8px 1px;appearance:textfield}#sizes input::-webkit-inner-spin-button{appearance:none}.stats{grid-template-columns:1fr 1fr;padding:19px 10px;row-gap:16px}.stats div:first-child{grid-column:1/-1}.stats div:nth-child(2){border:none}.panel{padding:16px}.pair{gap:3px;height:143px}.bar b{font-size:11px}.key{gap:12px}.brand{font-size:20px}header{padding:14px 0}button{padding:10px 13px}.bar{width:43%}}
+@media(max-width:490px){.pair{gap:2px}.bar b{font-size:10px}.bar.even b{bottom:calc(100% + 14px)}.bar.even{max-width:43%}#chart{gap:1.5%}.stats small{font-size:11px}.panel{padding:13px}#sizes input{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SizeCurve</div>
+<button id="export">Export plan ↓</button>
+</header>
+<div class="top">
+<div><h1>Plan a size run</h1><p>Compare your buying plan with an equal split across sizes.</p></div>
+<label>Example<select id="product" aria-label="Example product">
+<option value="tee">Heavyweight tee</option><option value="hoodie">Boxy hoodie</option><option value="shell">Trail shell</option></select></label>
+</div>
+<div id="problem" role="alert" hidden></div>
+<main>
+<aside class="panel">
+<div class="line wide"><h2>Buying assumptions</h2><button id="reset">Reset</button></div>
+<label>Stock limit<input type="number" min="0" max="999" id="capacity" required></label>
+<label>Recovery per unsold unit ($)<input type="number" min="0" max="9999" step=".01" id="recovery" required></label>
+<div class="dual">
+<label>Retail ($)<input id="retail" type="number" min=".01" max="9999" step=".01" required></label>
+<label>Unit cost ($)<input id="cost" type="number" min="0" max="9999" step=".01" required></label>
+</div>
+<hr>
+<div class="wide">
+<h2>Demand by size</h2><p>Forecast units for one selling period.</p>
+<div id="sizes"></div>
+</div>
+<label class="wide"><span class="line">Demand variation <output id="spreadLabel"></output></span>
+<input type="range" id="spread" min="0" max="100" step="5"></label>
+<p class="wide">Low and high scenarios each have a 25% weight. The central forecast has a 50% weight.</p>
+</aside>
+<div id="results">
+<div class="stats" aria-live="polite">
+<div><span>Expected contribution</span><strong id="profit"></strong><small id="delta"></small></div>
+<div><span>Units to order</span><strong id="units"></strong><small id="spend"></small></div>
+<div><span>Expected leftovers</span><strong id="left"></strong><small id="leftEven"></small></div>
+</div>
+<div class="panel">
+<div class="line chart-title"><h2>Order by size</h2><div class="key"><span>Suggested</span><span>Equal split</span></div></div>
+<div id="chart" role="list" aria-label="Order quantities by size"></div>
+<p id="caption"></p>
+</div>
+<div class="panel">
+<h2>What if demand changes?</h2>
+<div class="scroll"><table>
+<thead><tr><th>Demand</th><th>Sold</th><th>Left</th><th>Equal split $</th><th>Suggested $</th></tr></thead>
+<tbody id="scenarios"></tbody>
+</table></div>
+<p>Contribution includes receipts from sales and recovery of unsold stock, less the cost of all ordered units.</p>
+</div>
+</div>
+</main>
+<details><summary>How the plan works</summary>
+<p>Each extra unit has a chance to sell at retail. If it doesn’t, it earns the recovery amount. The planner buys the available units with the highest positive expected contribution until it reaches the stock limit or another unit no longer pays for itself.</p>
+<p>Units with equal expected contribution are split in proportion to the sizes’ remaining demand at that level. The comparison orders the same total quantity, distributing remainder units from XS upward. All example forecasts are fictional. Both plans ignore returns, substitutions, fixed costs and restocks.</p>
+</details>
+</div>
+<script src="planner.js"></script>
+<script>
+"use strict";
+const sizes = ["XS","S","M","L","XL","XXL"];
+const presets = {
+  tee:{capacity:90,retail:48,cost:18,recovery:6,spread:30,demand:[8,18,32,26,12,4]},
+  hoodie:{capacity:120,retail:86,cost:42,recovery:16,spread:45,demand:[4,13,26,25,19,8]},
+  shell:{capacity:60,retail:120,cost:70,recovery:30,spread:20,demand:[2,5,14,19,14,6]}
+};
+const $ = id => document.getElementById(id);
+const money = cents => (cents/100).toLocaleString("en-US", {style:"currency",currency:"USD",
+  minimumFractionDigits:cents%100 ? 2 : 0,maximumFractionDigits:2});
+const put = (id, text) => { $(id).textContent = text; };
+$("sizes").innerHTML = sizes.map((s,i) =>
+  '<label>'+s+'<input id="d'+i+'" type="number" min="0" max="999" required></label>').join("");
+let latest;
+function reset() {
+  const p = presets[$("product").value];
+  for (const field of ["capacity","retail","cost","recovery","spread"]) $(field).value = p[field];
+  p.demand.forEach((v,i) => { $("d"+i).value = v; });
+  update();
+}
+function read(id) {
+  const el = $(id);
+  if (!el.validity.valid) throw new Error("Check the highlighted field. Quantities must be whole numbers from 0 to 999 and prices must use dollars and cents.");
+  return el.valueAsNumber;
+}
+function update() {
+  put("spreadLabel","±"+$("spread").value+"%");
+  try {
+    const inputs = {capacity:read("capacity"),spread:read("spread"),
+      demand:sizes.map((_,i) => read("d"+i))};
+    for (const id of ["retail","cost","recovery"]) inputs[id] = Math.round(100*read(id));
+    const {chosen:p, even:q, unused} = SizeCurve.plan(inputs);
+    put("profit",money(p.expected));
+    put("delta", (p.expected===q.expected ? "Same as equal split" :
+        "+"+money(p.expected-q.expected)+" vs. equal split"));
+    put("units", p.units);
+    put("spend",money(p.units*inputs.cost)+" to purchase");
+    put("left",p.leftover);
+    put("leftEven",q.leftover+" with equal split");
+    const max = Math.max(1,...p.qty,...q.qty);
+    const bar = (v, cls) => '<div class="bar '+cls+'" style="height:'+ (v/max*76) +'%"><b>'+v+'</b></div>';
+    $("chart").innerHTML = sizes.map((s,i) =>
+      '<div class="col" role="listitem" aria-label="'+s+', suggested '+p.qty[i]+', equal '+q.qty[i]+'">'+
+      '<div class="pair" aria-hidden="true">'+bar(p.qty[i],"")+bar(q.qty[i],"even")+'</div><strong>'+s+'</strong></div>'
+    ).join("");
+    const moved = p.qty.reduce((total,v,i)=>total+Math.max(0,v-q.qty[i]),0);
+    put("caption", (moved ? "Reallocate "+moved+" of "+p.units+" units across sizes." :
+      "Both plans use the same size mix.")+(unused ? " Leave "+unused+" units of capacity unused. Additional units have no positive expected contribution." : ""));
+    $("scenarios").innerHTML = ["Low","Central","High"].map((s,i) =>
+      '<tr><th scope="row">'+s+'</th><td>'+p.sales[i]+'</td><td>'+(p.units-p.sales[i])+
+      '</td><td>'+money(q.margins[i])+'</td><td>'+money(p.margins[i])+'</td></tr>').join("");
+    latest = {inputs,p,q};
+    $("problem").hidden = true;
+    $("results").hidden = false;
+    $("export").disabled = false;
+  } catch (e) {
+    latest = null;
+    $("results").hidden = true;
+    $("export").disabled = true;
+    put("problem",e.message);
+    $("problem").hidden = false;
+  }
+}
+function download() {
+  if (!latest) return;
+  const {inputs:m,p,q} = latest;
+  const rows = [["size","forecast","suggested","equal_split","retail_cents","cost_cents","recovery_cents","variation_pct","stock_limit"],
+    ...sizes.map((s,i) => [s,m.demand[i],p.qty[i],q.qty[i],m.retail,m.cost,m.recovery,m.spread,m.capacity])];
+  const url = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\r\n")+"\r\n"],{type:"text/csv"}));
+  const a = document.createElement("a");
+  a.href=url;
+  a.download="sizecurve-"+$("product").value+".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("product").addEventListener("change",reset);
+$("reset").addEventListener("click",reset);
+$("export").addEventListener("click",download);
+document.querySelector("aside").addEventListener("input",update);
+reset();
+</script>
+</body>
+</html>
